@@ -23,12 +23,28 @@ list, and passes the kernel.
 | --- | --- | --- |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | The Lean release and every dependency, pinned | Maintainers |
 | `Example/` | The goal's own library: definitions, and one named statement per problem | Maintainers |
-| `Problems/` | One challenge per problem, plus one per negation and per cut | `tools/make_challenges.py` |
+| `Problems/` | One challenge per problem, plus one per negation and per cut, and `check_axioms.lean` (below) | `tools/make_challenges.py` |
 | `Proofs/` | Accepted answers | Proving Ground, once it exists; here, the example's answers |
 | `Cuts/` | A cut's implication, proved in full | Maintainers |
 | `proving-ground/goal.toml` | Title, licence, roots, permitted axioms | Maintainers |
 | `proving-ground/problems/<id>.toml` | One problem: kind, theorem name, statement name, level, source | Maintainers |
 | `proving-ground/cuts/<id>.toml` | One cut: parent, children, the implication's theorem name | Maintainers |
+
+## A statement must be answerable
+
+A challenge can build and still be a problem nobody can close. If a statement rests on an axiom
+outside the goal's permitted list, every proof of it and every refutation rests on that axiom too,
+and the judge refuses them all. The usual way to get one is to import a "find the value" problem
+from an outside source: the source writes `def answer : Nat := sorry` and states a theorem about
+`answer`. A prover would learn this only after doing the work.
+
+So `tools/make_challenges.py` also writes `Problems/check_axioms.lean`. It is built with the
+challenges, and the build fails, naming the statement and the axiom, if any problem's statement
+rests on an axiom the goal does not permit. A theorem that an outside source leaves unproved is
+fine: a statement taken as the type of such a theorem does not rest on its missing proof. The
+example's two `outside_` problems show that.
+
+Problem ids may not begin with `check_`, as they may not begin with `cut_`.
 
 ## Kinds of problem
 
