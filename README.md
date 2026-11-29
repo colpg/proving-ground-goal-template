@@ -39,6 +39,23 @@ list, and passes the kernel.
 | `construct` | A proof that names an object passing a test the kernel can run | `xor2_le_4`, a four-gate circuit |
 | `certify` | A certificate for a generated case, checked by a program the goal supplies | Not in this template yet |
 
+## What goes in a problem's note
+
+`note` in a problem's manifest is shown to a prover beside the challenge, before any work is done.
+Use it for what a prover would otherwise have to find by reading definitions:
+
+- **The conventions that decide what the statement means.** What a value that does not exist reads
+  as, whether a count includes repetitions, whether "at most" or "exactly" is meant, where indices
+  start. In the demo goal, "a wire that does not exist reads false" changes which circuits count,
+  and it was first written only in the library. A prover asked.
+- **What an answer has to contain**, for kind `construct`: which object, and what the kernel will
+  evaluate.
+- **What is known about the truth**, for kind `settle`: who expects which answer, and why.
+- **A cost**, when checking an answer is heavy: how long the maintainer's own answer took to judge.
+
+Keep `[source].in_words` for the statement itself in plain words. The note is for everything a
+careful prover would want to be told and could not guess.
+
 ## Cuts and roots
 
 A **root** is a problem that is one of the goal's main results. A **cut** of a problem is a list
