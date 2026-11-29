@@ -19,7 +19,10 @@ concurrency:
 jobs:
   selfcheck:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # A ceiling, not a target. This job judges every accepted answer again, so it grows with the
+    # goal: a live goal with 32 answers and 21 cuts, four of the answers near the size limit, took
+    # 38 minutes, and at 20 the job was stopped before it could finish.
+    timeout-minutes: 180
     env:
       LEAN_VERSION: "4.36.0"
       # sha256 of lean-4.36.0-linux.tar.zst as published with the release, compared again here.
