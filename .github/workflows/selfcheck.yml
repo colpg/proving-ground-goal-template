@@ -58,6 +58,22 @@ jobs:
       - name: Check that the build's sandbox is in force
         run: bash tools/build.sh --check-sandbox
 
+      - name: Check that the build script finds Lean when it is called from another directory
+        # With elan, `lean` is a small program that picks the release from the directory it is run
+        # in, and outside a directory that pins one it has only its default, or none. This machine
+        # has Lean installed directly, so a stand-in does what elan does where it matters here: it
+        # knows a release only inside a directory that holds a lean-toolchain file.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shim"
+          printf '%s\n' '#!/usr/bin/env bash' \
+            'if [ -f lean-toolchain ]; then exec /opt/lean/bin/lean "$@"; fi' \
+            'echo "error: no default toolchain configured" >&2' \
+            'exit 1' > "$RUNNER_TEMP/shim/lean"
+          chmod +x "$RUNNER_TEMP/shim/lean"
+          cd /
+          PATH="$RUNNER_TEMP/shim:$PATH" bash "$GITHUB_WORKSPACE/tools/build.sh" --check-sandbox
+
       - name: Build the goal inside the sandbox
         # The files in Proofs/ and Cuts/ are answers, and an answer can run code while it builds.
         run: bash tools/build.sh
