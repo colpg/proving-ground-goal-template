@@ -74,6 +74,17 @@ jobs:
           cd /
           PATH="$RUNNER_TEMP/shim:$PATH" bash "$GITHUB_WORKSPACE/tools/build.sh" --check-sandbox
 
+      - name: Check that a closing proof can be written where Proofs/ is not there yet
+        # A goal ships with no Proofs/ directory: only the Proving Ground app commits there, and it
+        # makes the directory with the first accepted answer. The tool must not need it.
+        run: |
+          set -euo pipefail
+          cp -r . "$RUNNER_TEMP/bare"
+          rm -rf "$RUNNER_TEMP/bare/Proofs" "$RUNNER_TEMP/bare/.git"
+          cd "$RUNNER_TEMP/bare"
+          python3 tools/make_challenges.py --closing xor2_le_5_by_mono
+          test -f Proofs/xor2_le_5.lean
+
       - name: Build the goal inside the sandbox
         # The files in Proofs/ and Cuts/ are answers, and an answer can run code while it builds.
         run: bash tools/build.sh
