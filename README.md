@@ -103,7 +103,8 @@ would refuse it.
 ## Use it
 
 You need Lean 4.35 or later and Python 3.11 or later. The judge's sandbox needs
-[bubblewrap](https://github.com/containers/bubblewrap), which means Linux.
+[bubblewrap](https://github.com/containers/bubblewrap), which means Linux, at release 0.5.0 or
+later: the build script uses the option `--clearenv`, which came with that release.
 
 ```
 bash tools/build.sh                     # the library, the challenges, the answers, the cuts
