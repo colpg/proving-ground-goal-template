@@ -140,8 +140,27 @@ run the tool, and delete the example's answers.
 ## What an accepted answer means
 
 It means the statement was proved as stated. Whether the statement says what its source says is a
-separate question that a machine cannot answer. Each manifest carries a `fidelity` mark for it:
-`unreviewed`, `confirmed` or `disputed`.
+separate question that a machine cannot answer. Each manifest carries a `fidelity` mark for it,
+which the goal's maintainer sets:
+
+- `unreviewed`: nobody but the statement's author has read it against its source. A new statement
+  starts here.
+- `confirmed`: a reader other than the author has read the statement against its source and found
+  that the two say the same. The goal's README says who read it, what they read and at which
+  commit, in the reader's own words for what the reading was and was not.
+- `disputed`: someone has given a reason to think the statement and its source differ, and the
+  question is open.
+
+The mark is about the statement and not about any proof of it. An accepted answer to an
+`unreviewed` statement proves what the Lean text says, which may or may not be what the source
+says. An author's own reading does not make a statement `confirmed`, however careful it was: the
+author is the one reader who cannot see what the author took for granted.
+
+What a reader checks: the domain of each variable, the quantifiers, every assumption, and every
+case that the formal statement leaves out or lets in and the source does not.
+
+The marks on this template's example problems only show the field in use. Nobody but their author
+has read the examples.
 
 ## Licence
 
