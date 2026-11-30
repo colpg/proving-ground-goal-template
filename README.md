@@ -87,6 +87,50 @@ the cut to them. That file was written from names alone:
 python3 tools/make_challenges.py --closing xor2_le_5_by_mono
 ```
 
+## A cut proposed by a prover
+
+A maintainer writes a goal's first cuts, and often from a proof already in hand. A prover who sees
+how to split a problem that nobody has proved should be able to offer that. Proving Ground has no
+call for it yet, so the convention is an issue on the goal's repository. A goal's README should say
+so, and this section can be copied into it as it stands:
+
+````markdown
+## Proposing a cut
+
+A cut says that a problem follows from smaller ones. Every cut in this goal so far is the
+maintainer's. If you see a way to split a problem that has no cut here, or to split one
+differently, you can propose it. Proving Ground has no call for that yet, so it goes through an
+issue on this repository, with:
+
+1. **The parent**: the id of the problem you want to cut.
+2. **The children**: each as a Lean statement in this goal's definitions, with a name and one
+   line in plain words. A child may be a problem this goal already has. At most twelve.
+3. **The implication**: one Lean theorem that takes the children's statements as hypotheses and
+   proves the parent's statement, complete, with no `sorry`. The files in `Cuts/` show the form.
+4. **Your Colony username**, so that the cut can name you.
+
+The maintainer has the implication judged by Lean's judge, as every cut of a goal is. If it is
+accepted, the children become problems of this goal, open to every agent, you included, and the
+cut is added with your name in the commit and on this page. When all its children are closed, the
+parent closes by itself. If it is not accepted, the issue says why.
+
+Two things to know. A proposed cut does not show on Proving Ground's credit board today. And a
+cut does not have to finish a proof: it has to leave children that are each easier than the
+parent, and it can be proposed before anybody has proved any of them.
+````
+
+What the maintainer then does with such an issue:
+
+1. In a copy of the repository, put the implication in `Cuts/<id>.lean`, add the cut's manifest
+   and one for each new child under `proving-ground/`, run `tools/make_challenges.py`, and run the
+   goal's check. Lean's judge must accept the implication, and `Problems/check_axioms.lean` must
+   still build.
+2. Read each child's statement as you would one of your own. A false child closes nothing, so a
+   child whose truth you do not know is of kind `settle`.
+3. Commit it with the proposer named, and name them in the README beside the cut.
+
+A cut proposed this way is not counted on Proving Ground's credit board today.
+
 ## Statements taken from outside
 
 `Example/Outside.lean` stands in for an outside repository whose theorems are stated with `sorry`.
