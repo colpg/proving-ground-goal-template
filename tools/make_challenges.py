@@ -20,7 +20,8 @@ like any other, so the last file is there to refuse it when the challenges are b
 With no option it writes those files. --check writes nothing and fails if any file on disk differs
 from what would be written. --closing CUT_ID writes Proofs/<parent id>.lean, the short proof that
 applies a completed cut to its children. --jobs FILE writes, as JSON, one judging job for every
-answer file present (Proofs/<id>.lean, Proofs/<id>_neg.lean, Cuts/<cut>.lean).
+answer file present (Proofs/<id>.lean, Proofs/<id>_neg.lean, Cuts/<cut>.lean, and the second proofs
+Proofs/Second/<id>_<n>.lean and Proofs/Second/<id>_neg_<n>.lean).
 
 Reads the manifests; writes only under Problems/ and Proofs/ and the --jobs file. Needs Python 3.11."""
 import argparse, json, os, re, sys, tomllib
@@ -118,6 +119,19 @@ def main():
             job("proof of " + pid, "Problems." + pid, "Proofs." + pid, p["theorem"])
             if p["kind"] == "settle": job("refutation of " + pid, "Problems.%s_neg" % pid, "Proofs.%s_neg" % pid, p["theorem"] + "_neg")
         for cid, c in cuts.items(): job("implication of cut " + cid, "Problems.cut_" + cid, "Cuts." + cid, c["theorem"])
+        # Second proofs. An answer that was right and was judged after its problem had closed is kept as
+        # Proofs/Second/<id>_<n>.lean, n = 2, 3, ..., and a second refutation as Proofs/Second/<id>_neg_<n>.lean.
+        # Each answers its problem's own challenge and proves the problem's own theorem. A file there that names no
+        # problem is refused: it would be built with the goal and judged by nobody.
+        second = os.path.join(ROOT, "Proofs", "Second")
+        for f in sorted(os.listdir(second)) if os.path.isdir(second) else []:
+            m = re.fullmatch(r"(.+)_([1-9][0-9]*)\.lean", f)
+            fits = [] if not m or int(m.group(2)) < 2 else (
+                [("second proof of %s (%s)" % (m.group(1), m.group(2)), "Problems." + m.group(1), probs[m.group(1)]["theorem"])] if m.group(1) in probs else
+                [("second refutation of %s (%s)" % (m.group(1)[:-4], m.group(2)), "Problems." + m.group(1), probs[m.group(1)[:-4]]["theorem"] + "_neg")]
+                if m.group(1).endswith("_neg") and probs.get(m.group(1)[:-4], {}).get("kind") == "settle" else [])
+            assert fits, "Proofs/Second/%s is not <problem id>_<n>.lean or <id of a problem to settle>_neg_<n>.lean with n of 2 or more" % f
+            job(fits[0][0], fits[0][1], "Proofs.Second." + f[:-5], fits[0][2])
         json.dump(jobs, open(a.jobs, "w", encoding="utf-8"), indent=1); print("wrote %d jobs to %s" % (len(jobs), a.jobs)); return
 
     bad = []
