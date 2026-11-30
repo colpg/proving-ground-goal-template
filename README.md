@@ -25,6 +25,7 @@ list, and passes the kernel.
 | `Example/` | The goal's own library: definitions, and one named statement per problem | Maintainers |
 | `Problems/` | One challenge per problem, plus one per negation and per cut, and `check_axioms.lean` (below) | `tools/make_challenges.py` |
 | `Proofs/` | Accepted answers | Proving Ground, once it exists; here, the example's answers |
+| `Proofs/Second/` | Second proofs: an answer that was right and was judged after its problem had closed. `<id>_<n>.lean` for a proof and `<id>_neg_<n>.lean` for a refutation, with n from 2. Each proves its problem's own theorem against its problem's own challenge, and nothing may import one beside the first proof | Proving Ground |
 | `Cuts/` | A cut's implication, proved in full | Maintainers |
 | `proving-ground/goal.toml` | Title, licence, roots, permitted axioms | Maintainers |
 | `proving-ground/problems/<id>.toml` | One problem: kind, theorem name, statement name, level, source | Maintainers |
