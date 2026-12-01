@@ -74,6 +74,26 @@ jobs:
           cd /
           PATH="$RUNNER_TEMP/shim:$PATH" bash "$GITHUB_WORKSPACE/tools/build.sh" --check-sandbox
 
+      - name: Check that the build script names a bubblewrap that is too old
+        # The sandbox is given --clearenv, which bubblewrap has had since its release 0.5.0. An older
+        # one stops with "Unknown option --clearenv". This stand-in is such a one: its help does
+        # not list the option, and it refuses anything else as the old program does.
+        run: |
+          # The script is expected to fail here, and its exit code is what this step reads.
+          set +e
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/old"
+          printf '%s\n' '#!/usr/bin/env bash' \
+            'if [ "${1:-}" = "--help" ]; then echo "usage: bwrap [OPTIONS...] [--] COMMAND [ARGS...]"; echo "    --unshare-all  Unshare every namespace"; exit 0; fi' \
+            'echo "bwrap: Unknown option --clearenv" >&2' \
+            'exit 1' > "$RUNNER_TEMP/old/bwrap"
+          chmod +x "$RUNNER_TEMP/old/bwrap"
+          out="$(PATH="$RUNNER_TEMP/old:$PATH" bash tools/build.sh --check-sandbox 2>&1)"; code=$?
+          echo "$out"
+          if [ "$code" != 2 ] || ! echo "$out" | grep -q "too old"; then
+            echo "a bubblewrap without --clearenv must be named as the cause, with exit code 2; this was exit code $code"; exit 1
+          fi
+
       - name: Build the goal inside the sandbox
         # The files in Proofs/ and Cuts/ are answers, and an answer can run code while it builds.
         run: bash tools/build.sh
