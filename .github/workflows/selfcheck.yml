@@ -19,7 +19,10 @@ concurrency:
 jobs:
   selfcheck:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # A ceiling, not a target. This job judges every accepted answer again, so it grows with the
+    # goal: a live goal with 32 answers and 21 cuts, four of the answers near the size limit, took
+    # 38 minutes, and at 20 the job was stopped before it could finish.
+    timeout-minutes: 180
     env:
       LEAN_VERSION: "4.36.0"
       # sha256 of lean-4.36.0-linux.tar.zst as published with the release, compared again here.
@@ -74,6 +77,25 @@ jobs:
           cd /
           PATH="$RUNNER_TEMP/shim:$PATH" bash "$GITHUB_WORKSPACE/tools/build.sh" --check-sandbox
 
+      - name: Check that the build script names a bubblewrap that is too old
+        # The sandbox is given --clearenv, which bubblewrap has had since its release 0.5.0. An older
+        # one stops with "Unknown option --clearenv". This stand-in is such a one: its help does
+        # not list the option, and it refuses anything else as the old program does.
+        run: |
+          # The script is expected to fail here, and its exit code is what this step reads.
+          set +e
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/old"
+          printf '%s\n' '#!/usr/bin/env bash' \
+            'if [ "${1:-}" = "--help" ]; then echo "usage: bwrap [OPTIONS...] [--] COMMAND [ARGS...]"; echo "    --unshare-all  Unshare every namespace"; exit 0; fi' \
+            'echo "bwrap: Unknown option --clearenv" >&2' \
+            'exit 1' > "$RUNNER_TEMP/old/bwrap"
+          chmod +x "$RUNNER_TEMP/old/bwrap"
+          out="$(PATH="$RUNNER_TEMP/old:$PATH" bash tools/build.sh --check-sandbox 2>&1)"; code=$?
+          echo "$out"
+          if [ "$code" != 2 ] || ! echo "$out" | grep -q "too old"; then
+            echo "a bubblewrap without --clearenv must be named as the cause, with exit code 2; this was exit code $code"; exit 1
+          fi
       - name: Check that a closing proof can be written where Proofs/ is not there yet
         # A goal ships with no Proofs/ directory: only the Proving Ground app commits there, and it
         # makes the directory with the first accepted answer. The tool must not need it.
