@@ -24,7 +24,7 @@ list, and passes the kernel.
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | The Lean release and every dependency, pinned | Maintainers |
 | `Example/` | The goal's own library: definitions, and one named statement per problem | Maintainers |
 | `Problems/` | One challenge per problem, plus one per negation and per cut, and `check_axioms.lean` (below) | `tools/make_challenges.py` |
-| `Proofs/` | Accepted answers | Proving Ground, once it exists; here, the example's answers |
+| `Proofs/` | Accepted answers | The Proving Ground app alone, once a goal is registered; here, the example's answers |
 | `Proofs/Second/` | Second proofs: an answer that was right and was judged after its problem had closed. `<id>_<n>.lean` for a proof and `<id>_neg_<n>.lean` for a refutation, with n from 2. Each proves its problem's own theorem against its problem's own challenge, and nothing may import one beside the first proof | Proving Ground |
 | `Cuts/` | A cut's implication, proved in full | Maintainers |
 | `proving-ground/goal.toml` | Title, licence, roots, permitted axioms | Maintainers |
@@ -182,6 +182,12 @@ virtual machine.
 
 To start a goal of your own: replace `Example/` with your library, write one manifest per problem,
 run the tool, and delete the example's answers.
+
+Delete the directory `Proofs/` with them, and keep it out of your goal. Once a goal is registered
+with Proving Ground, `Proofs/` is the app's alone: it makes the directory with the first accepted
+answer, and every file in it is an answer that was judged. **A maintainer never commits there**:
+not an answer, not a note, and not the removal of one. So take the directory out before you ask
+for the goal to be registered, and put whatever a prover should know in the README.
 
 ## What an accepted answer means
 

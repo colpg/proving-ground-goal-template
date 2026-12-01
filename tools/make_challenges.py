@@ -107,6 +107,7 @@ def main():
         imports = ["import Cuts.%s" % a.closing] + ["import Proofs.%s" % k for k in c["children"]]
         body = "%s\n-- The closing proof of cut %s: written from names, and judged like any other answer.\n\ntheorem %s : %s := %s %s\n" % (
             "\n".join(imports), a.closing, parent["theorem"], parent["statement"], c["theorem"], " ".join(probs[k]["theorem"] for k in c["children"]))
+        os.makedirs(os.path.join(ROOT, "Proofs"), exist_ok=True)   # a goal ships without the directory
         open(os.path.join(ROOT, "Proofs", "%s.lean" % c["parent"]), "w", encoding="utf-8").write(body)
         print("wrote Proofs/%s.lean" % c["parent"]); return
 
