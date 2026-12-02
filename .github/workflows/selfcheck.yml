@@ -5,16 +5,30 @@ name: selfcheck
 on:
   push:
     branches: [master]
+    # Not for a commit that only adds answers. Proving Ground commits each accepted answer under
+    # Proofs/ and has judged it already. A run for each such commit takes hosted machines that the
+    # judge of answers needs: the organisation runs a fixed number of jobs at once, and on a busy
+    # day the goals' own checks held most of them while answers waited. The scheduled run below
+    # judges those answers here.
+    paths-ignore:
+      - "Proofs/**"
   pull_request:
   # By hand, from the Actions tab.
   workflow_dispatch:
+  # Once a day, for the answers that came in since: this workflow judges every answer again each
+  # time, so more often would cost more than it finds. CHANGE THE MINUTE AND THE HOUR in your
+  # goal's copy, so that the goals do not all start together.
+  schedule:
+    - cron: "17 2 * * *"
 
 permissions:
   contents: read
 
 concurrency:
   group: selfcheck-${{ github.ref }}
-  cancel-in-progress: true
+  # A run in progress is not cancelled by a newer commit: on a goal that gets commits often, no run
+  # would finish. GitHub keeps one run going and the newest one waiting.
+  cancel-in-progress: false
 
 jobs:
   selfcheck:
