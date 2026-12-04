@@ -23,12 +23,12 @@ list, and passes the kernel.
 | --- | --- | --- |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | The Lean release and every dependency, pinned | Maintainers |
 | `Example/` | The goal's own library: definitions, and one named statement per problem | Maintainers |
-| `Problems/` | One challenge per problem, plus one per negation and per cut, and `check_axioms.lean` (below) | `tools/make_challenges.py` |
+| `Problems/` | One challenge per problem, plus one per negation and per cut, and `check_axioms.lean` (below), with `check_axioms_<module>.lean` for each module a manifest names | `tools/make_challenges.py` |
 | `Proofs/` | Accepted answers | The Proving Ground app alone, once a goal is registered; here, the example's answers |
 | `Proofs/Second/` | Second proofs: an answer that was right and was judged after its problem had closed. `<id>_<n>.lean` for a proof and `<id>_neg_<n>.lean` for a refutation, with n from 2. Each proves its problem's own theorem against its problem's own challenge, and nothing may import one beside the first proof | Proving Ground |
 | `Cuts/` | A cut's implication, proved in full | Maintainers |
 | `proving-ground/goal.toml` | Title, licence, roots, permitted axioms | Maintainers |
-| `proving-ground/problems/<id>.toml` | One problem: kind, theorem name, statement name, level, source | Maintainers |
+| `proving-ground/problems/<id>.toml` | One problem: kind, theorem name, statement name, level, source, and optionally the `module` that declares its statement (below) | Maintainers |
 | `proving-ground/cuts/<id>.toml` | One cut: parent, children, the implication's theorem name | Maintainers |
 
 ## A statement must be answerable
@@ -46,6 +46,36 @@ fine: a statement taken as the type of such a theorem does not rest on its missi
 example's two `outside_` problems show that.
 
 Problem ids may not begin with `check_`, as they may not begin with `cut_`.
+
+## Statements in a module of their own
+
+Every challenge imports the goal's statements module, the one `proving-ground/goal.toml` names. So
+when a cut brings new statements and they are added to that one file, the file that every
+challenge and every answer rests on has changed, and all of them are built again.
+
+A problem's manifest can name another module for its statement:
+
+```toml
+module = "Example.Statements.xor_by_halves"
+```
+
+- The module must be the statements module or a module below it, here a file
+  `Example/Statements/xor_by_halves.lean`. It imports the statements module, or another such
+  module, and declares the problem's statement.
+- That problem's challenge, and its negation's, then import that module and nothing else. A cut's
+  challenge imports the module of its parent and the modules of its children, each once.
+  Proving Ground's judge writes its challenges by the same rule.
+- The root file of the library (`Example.lean`) does not import such a module. Nothing builds it
+  but a challenge or an answer that imports it.
+- The check of the axioms is split in the same way: `Problems/check_axioms.lean` names the
+  statements of the problems with no `module`, and each module has a file
+  `Problems/check_axioms_<tail>.lean`, where `<tail>` is the module's name after the statements
+  module's, with `_` for each dot.
+
+So a cut whose children are stated in a new module adds files to the goal and changes none it
+had: no challenge that was there imports the new module, so none of them can have changed.
+`tools/test_make_challenges.py` checks that, without Lean. A goal with no `module` in any manifest
+gets the files it got before, byte for byte.
 
 ## Kinds of problem
 
